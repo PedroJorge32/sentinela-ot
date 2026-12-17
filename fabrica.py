@@ -11,6 +11,7 @@ from pymodbus.server import StartAsyncTcpServer
 
 FC_HOLDING = 3 # código de função dos holding registers
 
+
 async def simular_linha(contexto):
     """A cada segundo, a fábrica 'vive': a temperatura oscila e as peças saem."""
     dispositivo = contexto[1]
@@ -26,13 +27,14 @@ async def simular_linha(contexto):
 
 async def main():
     # o bloco começa em 1: o endereço 0 do protocolo cai aqui
-    registradores = ModbusSparseDataBlock({1: [180, 180, 0, 1]})
+    registradores = ModbusSparseDataBlock({1: [180, 180, 0, 1]})  # último 0 = esteira desligada
     dispositivo = ModbusDeviceContext(hr=registradores)
     contexto = ModbusServerContext(devices=dispositivo, single=True)
 
     asyncio.create_task(simular_linha(contexto))
     print("Mini-fábrica no ar em 127.0.0.1:5020")
     await StartAsyncTcpServer(context=contexto, address=("127.0.0.1", 5020))
+
 
 if __name__ == "__main__":
     asyncio.run(main())
